@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Véra – votre assistant simple et gratuit</title>
+<meta name="description" content="Véra répond à vos questions, écrit vos messages et explique les choses simplement. Gratuit, sans compte.">
+<meta name="theme-color" content="#0A0405">
+<meta name="color-scheme" content="dark light">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Véra">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-state="idle">
+<canvas id="fx" aria-hidden="true"></canvas>
+<div id="frame" aria-hidden="true">
+  <span class="c tl hud">SYS // BULLE</span><span class="c tr hud" id="frame-coords">LAT — LON —</span>
+  <span class="c bl hud" id="frame-net">LIAISON —</span><span class="c br hud" id="frame-ver">NOYAU V4</span>
+</div>
+<div id="boot" aria-hidden="true"><div class="wrap"><div class="orb main big" data-orb></div><pre class="hud" id="boot-text"></pre><div class="bar"><i id="boot-bar"></i></div><span class="skip-hint hud">Touchez pour passer</span></div></div>
+<a class="skip" href="#msg">Aller à la zone d'écriture</a>
+
+<aside id="side" aria-label="Menu et conversations">
+  <div class="brand"><img src="icons/logo.svg" alt="" width="44" height="44">Véra</div>
+  <button class="btn btn-main" id="new" type="button"><i data-i="plus"></i>Nouvelle conversation</button>
+  <h2 class="hud">Archives</h2>
+  <ul id="list"></ul>
+  <p class="note"><i data-i="lock"></i><span>Vos conversations restent sur cet appareil. Aucun compte n'est nécessaire.</span></p>
+</aside>
+<div class="scrim" id="scrim"></div>
+
+<main>
+  <header class="top">
+    <button class="btn btn-quiet" id="menu" type="button" aria-expanded="false" aria-controls="side" aria-label="Ouvrir le menu"><i data-i="menu"></i></button>
+    <div class="mobile-brand"><img src="icons/logo.svg" alt="" width="36" height="36"><span>Véra</span></div>
+    <h1 class="ttl" id="title">Nouvelle conversation</h1>
+    <span class="spacer"></span>
+    <span class="chip hud" aria-hidden="true"><i></i><span id="hud-text">Systèmes en ligne</span></span>
+    <button class="btn btn-quiet wx-chip" id="wx-chip" type="button" aria-label="Météo"><i data-i="cloud"></i><span id="wx-chip-t">Météo</span></button>
+    <button class="btn btn-quiet" id="voicebtn" type="button" aria-pressed="false" aria-label="Voix de Véra"><i data-i="speaker"></i><span id="voicebtn-t">Voix</span></button>
+    <button class="btn btn-quiet" id="toolsbtn" type="button" aria-label="Outils"><i data-i="tools"></i><span class="lbl-hide">Outils</span></button>
+    <button class="btn btn-quiet" id="linkbtn" type="button" aria-label="Lien entre appareils"><i data-i="link"></i><span class="lbl-hide">Lien</span></button>
+    <button class="btn btn-quiet" id="helpbtn" type="button" aria-label="Aide"><i data-i="help"></i><span class="lbl-hide">Aide</span></button>
+    <button class="btn btn-quiet" id="setbtn" type="button" aria-label="Réglages"><i data-i="gear"></i><span class="lbl-hide">Réglages</span></button>
+  </header>
+
+  <div id="log" role="log" aria-label="Conversation" tabindex="0"><div class="col" id="msgs"></div></div>
+  <div id="status" class="sr" role="status" aria-live="polite"></div>
+
+  <form class="composer" id="form" aria-label="Écrire à Véra">
+    <div class="field">
+      <label class="sr" for="msg">Votre message</label>
+      <textarea id="msg" rows="1" maxlength="8000" placeholder="Écrivez votre question ici…" enterkeyhint="send"></textarea>
+      <button class="btn btn-quiet" id="mic" type="button" aria-label="Dicter votre message à la voix" hidden><i data-i="mic"></i><span class="lbl-hide">Dicter</span></button>
+      <button class="btn btn-quiet" id="hands" type="button" aria-pressed="false" aria-label="Conversation vocale mains libres" hidden><i data-i="wave"></i><span class="lbl-hide">Mains libres</span></button>
+      <button class="btn btn-main send-btn" id="send" type="submit"><span>Envoyer</span><i data-i="send"></i></button>
+      <button class="btn send-btn" id="stop" type="button" hidden><i data-i="stop"></i><span>Arrêter</span></button>
+    </div>
+    <p class="hint">Véra peut se tromper : vérifiez les informations importantes.</p>
+  </form>
+</main>
+
+<aside id="tele" aria-label="Tableau de bord">
+  <section class="panel brk core tilt">
+    <h2 class="hud">Noyau</h2>
+    <div class="orb main" data-orb></div>
+    <p class="hud corestate" id="core-state">Systèmes en ligne</p>
+    <div class="wave" aria-hidden="true"></div>
+  </section>
+  <section class="panel brk tilt">
+    <h2 class="hud">Météo</h2>
+    <div class="wx-box"></div>
+  </section>
+  <section class="panel brk tilt">
+    <h2 class="hud">Temps</h2>
+    <p class="bigtime hud" id="bigtime">--:--:--</p>
+    <p class="date" id="bigdate"></p>
+  </section>
+  <section class="panel brk tilt">
+    <h2 class="hud">Système</h2>
+    <dl class="sys" id="sys"></dl>
+  </section>
+  <div class="hexstream hud" aria-hidden="true"><div id="hex"></div></div>
+</aside>
+
+<!-- Visite de bienvenue -->
+<dialog id="tour" aria-labelledby="tour-title">
+  <div class="tour-art" id="tour-art" aria-hidden="true"></div>
+  <h2 id="tour-title"></h2>
+  <p id="tour-text"></p>
+  <div class="pager" id="pager" aria-hidden="true"></div>
+  <div class="row">
+    <button class="btn btn-quiet" id="tour-skip" type="button">Passer</button>
+    <span class="grow"></span>
+    <button class="btn" id="tour-prev" type="button">Précédent</button>
+    <button class="btn btn-main" id="tour-next" type="button">Suivant</button>
+  </div>
+</dialog>
+
+<!-- Aide -->
+<dialog id="help" aria-labelledby="help-title">
+  <h2 id="help-title">Comment ça marche ?</h2>
+  <ol class="steps">
+    <li><b>Écrivez</b> votre question dans la case en bas, comme à une personne.</li>
+    <li>Touchez <b>Envoyer</b> (ou la touche Entrée). La réponse s'écrit en quelques secondes.</li>
+    <li>Vous n'avez pas compris ? Touchez <b>« Explique plus simplement »</b> sous la réponse.</li>
+  </ol>
+  <h3>La voix</h3>
+  <ul>
+    <li>Bouton <b>Voix</b> en haut : Véra lit ses réponses à voix haute. Touchez-le de nouveau pour la faire taire.</li>
+    <li><b>Dicter</b> : parlez au lieu d'écrire.</li>
+    <li><b>Mains libres</b> : vous parlez, Véra répond à voix haute, puis vous écoute de nouveau.</li>
+  </ul>
+  <h3>La météo</h3>
+  <p>Touchez la météo en haut (ou dans le tableau de bord) pour l'activer. Elle utilise la position de votre appareil, ou la ville de votre choix.</p>
+  <div class="row">
+    <button class="btn" id="help-tour" type="button">Revoir la visite</button>
+    <span class="grow"></span>
+    <button class="btn btn-main" id="help-close" type="button">Fermer</button>
+  </div>
+</dialog>
+
+<!-- Météo -->
+<dialog id="wxdlg" aria-labelledby="wx-title">
+  <h2 id="wx-title">Météo</h2>
+  <div class="wx-box"></div>
+  <h3>Autre ville</h3>
+  <form id="wx-form" role="search">
+    <label class="sr" for="wx-q">Nom d'une ville</label>
+    <input id="wx-q" type="text" autocomplete="off" placeholder="Ex. : Strasbourg">
+    <div class="row"><button class="btn btn-main" type="submit"><i data-i="search"></i>Chercher</button></div>
+  </form>
+  <ul id="wx-results" class="results"></ul>
+  <p class="small">Météo : Open-Meteo. Le nom de la ville est fourni par BigDataCloud à partir de la position de l'appareil. Votre position ne sert qu'à cela et reste sur cet appareil.</p>
+  <div class="row"><span class="grow"></span><button class="btn btn-main" id="wx-close" type="button">Fermer</button></div>
+</dialog>
+
+<!-- Outils -->
+<dialog id="tools" aria-labelledby="tools-title">
+  <h2 id="tools-title">Outils</h2>
+  <p class="small">Des petits outils pratiques, en plus de la conversation.</p>
+  <div class="gadgets" id="gadgets">
+    <button class="gadget" data-g="resume" type="button"><i data-i="bulb"></i><b>Résumer un texte</b><span>Collez un texte, Véra le résume</span></button>
+    <button class="gadget" data-g="trad" type="button"><i data-i="globe"></i><b>Traduire</b><span>Dans la langue de votre choix</span></button>
+    <button class="gadget" data-g="calc" type="button"><i data-i="calc"></i><b>Calculatrice</b><span>Calculs rapides</span></button>
+    <button class="gadget" data-g="pass" type="button"><i data-i="key"></i><b>Mot de passe</b><span>Génère un mot de passe sûr</span></button>
+    <button class="gadget" data-g="timer" type="button"><i data-i="timer"></i><b>Minuteur</b><span>Avec une sonnerie à la fin</span></button>
+    <button class="gadget" data-g="export" type="button"><i data-i="download"></i><b>Exporter</b><span>Cette conversation en fichier texte</span></button>
+  </div>
+  <div id="gadget-view"></div>
+  <div class="row"><span class="grow"></span><button class="btn btn-main" id="tools-close" type="button">Fermer</button></div>
+</dialog>
+
+<!-- Lien entre appareils -->
+<dialog id="linkdlg" aria-labelledby="link-title">
+  <h2 id="link-title">Lien entre appareils</h2>
+  <p class="small">Envoyez un texte, un lien, une image ou un fichier vidéo vers un <b>autre appareil que vous possédez</b>. Les deux appareils doivent accepter la liaison : rien n'est jamais envoyé sans que l'appareil qui reçoit l'ait accepté.</p>
+  <div id="link-steps">
+    <div class="row">
+      <button class="btn btn-main" id="link-create" type="button"><i data-i="laptop"></i>Créer un lien depuis cet appareil</button>
+      <button class="btn" id="link-join" type="button"><i data-i="scan"></i>Rejoindre un lien</button>
+    </div>
+    <div id="link-code-box" hidden>
+      <h3 id="link-code-l">Étape 1 : copiez ce code</h3>
+      <p class="small">Envoyez-le à l'autre appareil (message, mail…), de la façon dont vous voulez.</p>
+      <textarea id="link-code-out" readonly rows="3" aria-labelledby="link-code-l"></textarea>
+      <div class="row"><button class="btn" id="link-code-copy" type="button"><i data-i="copy"></i>Copier le code</button></div>
+      <h3 id="link-answer-l">Étape 2 : collez la réponse de l'autre appareil</h3>
+      <label class="sr" for="link-answer-in">Code de réponse</label>
+      <textarea id="link-answer-in" rows="3" aria-labelledby="link-answer-l"></textarea>
+      <div class="row"><button class="btn btn-main" id="link-answer-go" type="button">Se connecter</button></div>
+    </div>
+    <div id="link-join-box" hidden>
+      <h3 id="link-join-l">Collez ici le code reçu</h3>
+      <label class="sr" for="link-join-in">Code reçu</label>
+      <textarea id="link-join-in" rows="3" aria-labelledby="link-join-l"></textarea>
+      <div class="row"><button class="btn btn-main" id="link-join-go" type="button">Préparer la réponse</button></div>
+      <div id="link-accept-box" hidden>
+        <h3 id="link-accept-l">Code de réponse : copiez-le et renvoyez-le</h3>
+        <textarea id="link-accept-out" readonly rows="3" aria-labelledby="link-accept-l"></textarea>
+        <div class="row"><button class="btn" id="link-accept-copy" type="button"><i data-i="copy"></i>Copier la réponse</button></div>
+        <p class="small">Tant que vous n'avez pas envoyé ce code, l'autre appareil ne peut rien vous envoyer.</p>
+      </div>
+    </div>
+  </div>
+  <div id="link-connected" hidden>
+    <p class="small" id="link-status"><i data-i="shield"></i> <span>Connecté directement à l'autre appareil (aucun serveur ne voit ce que vous échangez).</span></p>
+    <h3>Envoyer</h3>
+    <form id="link-text-form" class="row">
+      <label class="sr" for="link-text-in">Message ou lien à envoyer</label>
+      <input id="link-text-in" type="text" placeholder="Un message ou un lien…">
+      <button class="btn btn-main" type="submit">Envoyer</button>
+    </form>
+    <label for="link-file-in" class="btn" style="margin-top:.6rem;display:inline-flex">Envoyer un fichier (image, vidéo…)</label>
+    <input id="link-file-in" type="file" class="sr">
+    <div id="link-progress" hidden><div class="bar"><i></i></div><span class="small" id="link-progress-t"></span></div>
+    <h3>Reçu</h3>
+    <ul id="link-received" class="results"></ul>
+  </div>
+  <div class="row"><span class="grow"></span><button class="btn btn-main" id="link-close" type="button">Fermer</button></div>
+</dialog>
+
+<!-- Réglages -->
+<dialog id="settings" aria-labelledby="set-title">
+  <h2 id="set-title">Réglages</h2>
+  <h3 id="fs-l">Taille du texte</h3>
+  <div class="seg" role="group" aria-labelledby="fs-l" id="fs-seg"></div>
+  <h3 id="th-l">Apparence</h3>
+  <div class="seg" role="group" aria-labelledby="th-l" id="th-seg"></div>
+  <div id="voice-box">
+    <h3 id="vo-l">Voix de Véra</h3>
+    <div class="seg" role="group" aria-labelledby="vo-l">
+      <button class="btn" id="voice-toggle" type="button" aria-pressed="false">Voix activée</button>
+      <button class="btn" id="voice-jarvis" type="button">Préréglage « assistant » (grave)</button>
+      <button class="btn" id="voice-assistant" type="button">Préréglage « assistante » (claire)</button>
+      <button class="btn" id="voice-test" type="button">Tester la voix</button>
+    </div>
+    <label for="voice-select">Voix utilisée</label>
+    <select id="voice-select"></select>
+    <label for="rate">Vitesse : <output id="rate-o"></output></label>
+    <input id="rate" type="range" min="0.7" max="1.3" step="0.05">
+    <label for="pitch">Timbre (grave ↔ aigu) : <output id="pitch-o"></output></label>
+    <input id="pitch" type="range" min="0.5" max="1.4" step="0.05">
+    <p class="small" id="voice-info"></p>
+  </div>
+  <div id="install-box" hidden>
+    <h3>Installer Véra</h3>
+    <p id="install-text">Ajoutez Véra à l'écran d'accueil pour l'ouvrir comme une application.</p>
+    <button class="btn btn-main" id="install" type="button" hidden>Installer l'application</button>
+  </div>
+  <div id="key-box" hidden>
+    <h3>Votre clé gratuite</h3>
+    <p>Véra utilise votre clé Groq enregistrée sur cet appareil.</p>
+    <button class="btn" id="key-reset" type="button">Changer ou supprimer ma clé</button>
+  </div>
+  <h3>Mes données</h3>
+  <div class="seg">
+    <button class="btn" id="wx-forget" type="button">Oublier ma position</button>
+    <button class="btn" id="wipe" type="button"><i data-i="trash"></i>Effacer mes conversations</button>
+  </div>
+  <div class="row"><span class="grow"></span><button class="btn btn-main" id="set-close" type="button">Terminé</button></div>
+</dialog>
+
+<!-- Clé (mode sans serveur) -->
+<dialog id="keydlg" aria-labelledby="keytitle">
+  <form id="keyform" method="dialog">
+    <h2 id="keytitle">Dernière étape : activer Véra</h2>
+    <p>Ce site n'a pas de serveur configuré. Pour discuter, collez une <b>clé gratuite</b> : elle reste uniquement sur votre appareil.</p>
+    <ol class="steps">
+      <li>Ouvrez <a href="https://console.groq.com/keys" target="_blank" rel="noopener noreferrer">console.groq.com/keys (nouvel onglet)</a> et créez un compte gratuit.</li>
+      <li>Touchez « Create API Key » puis copiez la clé (elle commence par <code>gsk_</code>).</li>
+      <li>Revenez ici et collez-la ci-dessous.</li>
+    </ol>
+    <label for="keyinput">Votre clé</label>
+    <input id="keyinput" type="password" autocomplete="off" spellcheck="false" placeholder="gsk_…">
+    <p id="keyerr" class="keyerr" role="alert"></p>
+    <div class="row"><button class="btn" id="keycancel" type="button">Annuler</button><span class="grow"></span><button class="btn btn-main" id="keysave" type="submit">Enregistrer</button></div>
+  </form>
+</dialog>
+
+<script src="scene3d.js" defer></script>
+<script src="app.js" defer></script>
+<script src="link.js" defer></script>
+</body>
+</html>
