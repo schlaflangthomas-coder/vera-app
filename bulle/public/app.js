@@ -82,6 +82,7 @@ const orbHTML = (cls = '') => `<div class="orb ${cls}" aria-hidden="true"><canva
 function fillOrbs(root = document) { root.querySelectorAll('[data-orb]').forEach((el) => { const cls = el.className.replace('orb', '').trim(); el.outerHTML = orbHTML(cls); }); }
 const STATE_TEXT = { idle: 'Systèmes en ligne', thinking: 'Analyse en cours', speaking: 'Réponse en cours', listening: 'Je vous écoute' };
 function setState(s) {
+  if (s === 'thinking' && state !== 'thinking') thinkChirp();
   state = s; document.body.dataset.state = s; if (window.Bulle3D) window.Bulle3D.setState(s);
   $('hud-text').textContent = STATE_TEXT[s]; $('core-state').textContent = STATE_TEXT[s];
 }
@@ -722,6 +723,19 @@ ${lines}
   }
 }
 let actx = null;
+function thinkChirp() {
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const t0 = actx.currentTime, g = actx.createGain();
+    g.connect(actx.destination); g.gain.setValueAtTime(0.0001, t0);
+    [[1400, 0], [1900, 0.05]].forEach(([freq, delay]) => {
+      const o = actx.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(freq, t0 + delay);
+      o.connect(g); o.start(t0 + delay); o.stop(t0 + delay + 0.07);
+    });
+    g.gain.exponentialRampToValueAtTime(0.1, t0 + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.14);
+  } catch { /* son indisponible */ }
+}
 function beep() {
   try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); const o = actx.createOscillator(), g = actx.createGain(); o.frequency.value = 880; o.connect(g); g.connect(actx.destination); g.gain.setValueAtTime(0.0001, actx.currentTime); g.gain.exponentialRampToValueAtTime(0.25, actx.currentTime + 0.02);
     o.start(); for (const t of [0, 0.3, 0.6]) { g.gain.setValueAtTime(0.25, actx.currentTime + t); g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + t + 0.22); } o.stop(actx.currentTime + 0.9);

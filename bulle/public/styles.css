@@ -75,7 +75,7 @@ svg.i{width:1.25em;height:1.25em;flex:none;fill:none;stroke:currentColor;stroke-
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .skip{position:absolute;left:-999px;top:.5rem;background:var(--brand);color:var(--brand-ink);padding:.7rem 1rem;border-radius:.5rem;z-index:200}
 .skip:focus{left:.5rem}
-.hud{font-family:ui-monospace,"Cascadia Mono","SF Mono",Consolas,Menlo,monospace;letter-spacing:.08em;text-transform:uppercase}
+.hud{font-family:ui-monospace,"Cascadia Mono","SF Mono",Consolas,Menlo,monospace;letter-spacing:.08em;text-transform:uppercase;font-variant-numeric:tabular-nums}
 
 /* Coins « viseur » réutilisables */
 .brk{position:relative}
@@ -524,17 +524,9 @@ aside#side h2{color:var(--c5)}
 aside#side{animation:driftB 9s ease-in-out infinite}
 header.top{animation:driftC 7s ease-in-out infinite}
 .field{animation:driftA 8s ease-in-out infinite}
-.bubble{animation:driftC 6.5s ease-in-out infinite}
-.msg.assistant .bubble{animation-delay:.3s}
 .panel{animation:driftA 7.5s ease-in-out infinite}
 .panel:nth-of-type(2n){animation-name:driftB;animation-duration:8.5s}
 dialog{animation:driftC 10s ease-in-out infinite}
-.gadget{animation:driftA 6s ease-in-out infinite}
-.gadget:nth-child(2n){animation-name:driftB;animation-duration:7s}
-.gadget:nth-child(3n){animation-name:driftC;animation-duration:8s}
-.card{animation:cardin .5s cubic-bezier(.16,.6,.2,1) backwards,driftA 7s ease-in-out infinite}
-.card:nth-child(2n){animation-name:cardin,driftB}
-.card:nth-child(3n){animation-name:cardin,driftC}
 @media (prefers-reduced-motion:reduce){
-  aside#side,header.top,.field,.bubble,.panel,dialog,.gadget,.card{animation:none!important}
+  aside#side,header.top,.field,.panel,dialog{animation:none!important}
 }
