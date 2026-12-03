@@ -42,6 +42,7 @@ const ICONS = {
   download: '<path d="M12 3v12m0 0 4-4m-4 4-4-4M4 19h16"/>',
   scan: '<path d="M4 7V5a2 2 0 0 1 2-2h2M4 17v2a2 2 0 0 0 2 2h2M20 7V5a2 2 0 0 0-2-2h-2M20 17v2a2 2 0 0 1-2 2h-2M4 12h16"/>',
   laptop: '<rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/>',
+  chevron: '<path d="m15 6-6 6 6 6"/>',
 };
 const ico = (n) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || ''}</svg>`;
 const bigIco = (n) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || ''}</svg>`;
@@ -69,9 +70,10 @@ function button(label, icon, fn, cls = 'btn btn-sm') { const b = mk('button', cl
 function open(d) { if (typeof d.showModal === 'function') d.showModal(); else d.setAttribute('open', ''); }
 
 /* ═════════ Préférences ═════════ */
-let prefs = Object.assign({ fs: 18, theme: 'jarvis', voice: false, voiceURI: '', rate: 0.95, pitch: 0.75 }, store.get(PREF, {}));
+let prefs = Object.assign({ fs: 18, theme: 'jarvis', voice: false, voiceURI: '', rate: 1.03, pitch: 1.08 }, store.get(PREF, {}));
 if (!['ember', 'holo', 'jarvis', 'marc', 'aurore', 'emeraude', 'light', 'contrast'].includes(prefs.theme)) prefs.theme = 'jarvis';
 if (prefs.v !== 6) { prefs.theme = 'jarvis'; prefs.v = 6; } // interface plus sobre, teintes froides par défaut
+if (prefs.v !== 7) { prefs.rate = 1.03; prefs.pitch = 1.08; prefs.v = 7; } // voix plus naturelle et chaleureuse par défaut
 if (prefs.speak === true && !prefs.voice) prefs.voice = true; // ancien réglage
 let convs = store.get(KEY, []); if (!Array.isArray(convs)) convs = [];
 let current = null, busy = false, controller = null, state = 'idle', hands = false, listening = false;
@@ -80,7 +82,7 @@ const sys = { latency: null, battery: '—', online: navigator.onLine };
 /* ═════════ Orbe, états, décor ═════════ */
 const orbHTML = (cls = '') => `<div class="orb ${cls}" aria-hidden="true"><canvas></canvas></div>`;
 function fillOrbs(root = document) { root.querySelectorAll('[data-orb]').forEach((el) => { const cls = el.className.replace('orb', '').trim(); el.outerHTML = orbHTML(cls); }); }
-const STATE_TEXT = { idle: 'Systèmes en ligne', thinking: 'Analyse en cours', speaking: 'Réponse en cours', listening: 'Je vous écoute' };
+const STATE_TEXT = { idle: 'Systèmes en ligne', thinking: 'Analyse en cours', speaking: 'Réponse en cours', listening: 'Je t\'écoute' };
 function setState(s) {
   if (s === 'thinking' && state !== 'thinking') thinkChirp();
   state = s; document.body.dataset.state = s; if (window.Bulle3D) window.Bulle3D.setState(s);
@@ -146,7 +148,7 @@ async function wxFromDevice() {
     await wxRefresh();
   } catch (e) {
     wx.loading = false;
-    wx.error = e && e.code === 1 ? 'Position refusée. Autorisez la localisation dans votre navigateur, ou choisissez une ville.' : 'Position introuvable. Choisissez une ville.';
+    wx.error = e && e.code === 1 ? 'Position refusée. Autorise la localisation dans ton navigateur, ou choisis une ville.' : 'Position introuvable. Choisis une ville.';
     renderWx();
   }
 }
@@ -158,7 +160,7 @@ async function wxRefresh() {
     const j = await fetchJSON(u); const c = j.current;
     wx.data = { t: c.temperature_2m, feel: c.apparent_temperature, hum: c.relative_humidity_2m, wind: c.wind_speed_10m, day: c.is_day === 1, code: c.weather_code, max: j.daily?.temperature_2m_max?.[0], min: j.daily?.temperature_2m_min?.[0], at: Date.now() };
     $('frame-coords').textContent = `LAT ${wx.loc.lat.toFixed(2)} LON ${wx.loc.lon.toFixed(2)}`;
-  } catch { wx.error = 'Météo indisponible pour le moment. Vérifiez votre connexion.'; }
+  } catch { wx.error = 'Météo indisponible pour le moment. Vérifie ta connexion.'; }
   wx.loading = false; renderWx();
 }
 const round = (n) => (typeof n === 'number' ? Math.round(n) : '—');
@@ -167,7 +169,7 @@ function renderWx() {
   document.querySelectorAll('.wx-box').forEach((box) => {
     box.textContent = '';
     if (!wx.loc && !d) {
-      box.append(mk('p', 'wx-empty', wx.error ? esc(wx.error) : 'Activez la météo pour voir le temps qu\'il fait là où vous êtes.'));
+      box.append(mk('p', 'wx-empty', wx.error ? esc(wx.error) : 'Active la météo pour voir le temps qu\'il fait là où tu es.'));
       const a = mk('div', 'wx-acts'); a.append(button('Activer la météo', 'pin', wxFromDevice, 'btn btn-main btn-sm'), button('Choisir une ville', 'search', () => open($('wxdlg'))));
       box.append(a); return;
     }
@@ -202,7 +204,7 @@ async function wxSearch(q) {
       }, 'btn'));
       ul.append(li);
     });
-  } catch { ul.append(mk('li', 'small', 'La recherche a échoué. Vérifiez votre connexion.')); }
+  } catch { ul.append(mk('li', 'small', 'La recherche a échoué. Vérifie ta connexion.')); }
 }
 async function initWeather() {
   renderWx();
@@ -235,7 +237,7 @@ function loadVoices() {
   sel.append(new Option('Automatique (la plus grave disponible)', ''));
   best.forEach((v) => sel.append(new Option(`${v.name} (${v.lang})`, v.voiceURI)));
   sel.value = prefs.voiceURI && tts.voices.some((v) => v.voiceURI === prefs.voiceURI) ? prefs.voiceURI : '';
-  $('voice-info').textContent = tts.voices.length ? 'La qualité dépend de votre appareil. Les voix « Natural » ou « Online » (Microsoft Edge) sont les plus claires. Il n\'est pas possible de reproduire la voix exacte d\'un assistant de film : les deux préréglages ci-dessus choisissent la meilleure voix disponible, grave ou claire, sur votre appareil.' : 'Aucune voix française trouvée sur cet appareil : la voix par défaut sera utilisée.';
+  $('voice-info').textContent = tts.voices.length ? 'La qualité dépend de ton appareil. Les voix « Natural » ou « Online » (Microsoft Edge) sont les plus claires. Il n\'est pas possible de reproduire la voix exacte d\'un assistant de film : les deux préréglages ci-dessus choisissent la meilleure voix disponible, chaleureuse ou posée, sur ton appareil.' : 'Aucune voix française trouvée sur cet appareil : la voix par défaut sera utilisée.';
 }
 function pickVoice() {
   const saved = tts.voices.find((v) => v.voiceURI === prefs.voiceURI); if (saved) return saved;
@@ -283,7 +285,7 @@ function applyVoiceUI() {
 function toggleVoice(force) {
   prefs.voice = typeof force === 'boolean' ? force : !prefs.voice; store.set(PREF, prefs); applyVoiceUI();
   if (!prefs.voice) { stopSpeech(); if (hands) toggleHands(false); toast('Voix désactivée'); }
-  else { toast('Voix activée'); speakChunk(`${greet()}. Je suis Véra. Tous les systèmes sont en ligne.`); }
+  else { toast('Voix activée'); speakChunk(`${greet()}. Je suis Véra, tous les systèmes sont en ligne.`); }
 }
 if (!TTS) { $('voicebtn').hidden = true; $('voice-box').hidden = true; } else { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
 $('voicebtn').onclick = () => toggleVoice();
@@ -291,9 +293,9 @@ $('voice-toggle').onclick = () => toggleVoice();
 $('voice-select').onchange = (e) => { prefs.voiceURI = e.target.value; store.set(PREF, prefs); };
 $('rate').oninput = (e) => { prefs.rate = Number(e.target.value); $('rate-o').textContent = prefs.rate.toFixed(2); store.set(PREF, prefs); };
 $('pitch').oninput = (e) => { prefs.pitch = Number(e.target.value); $('pitch-o').textContent = prefs.pitch.toFixed(2); store.set(PREF, prefs); };
-$('voice-jarvis').onclick = () => { const v = bestVoice('m'); prefs.rate = 0.95; prefs.pitch = 0.7; prefs.voiceURI = v ? v.voiceURI : ''; store.set(PREF, prefs); loadVoices(); applyVoiceUI(); stopSpeech(); speakChunk('À votre service. Tous les systèmes sont opérationnels.', true); };
-$('voice-assistant').onclick = () => { const v = bestVoice('f'); prefs.rate = 1; prefs.pitch = 1.05; prefs.voiceURI = v ? v.voiceURI : ''; store.set(PREF, prefs); loadVoices(); applyVoiceUI(); stopSpeech(); speakChunk('Bonjour, je suis prête à vous aider. Tous les systèmes sont opérationnels.', true); };
-$('voice-test').onclick = () => { stopSpeech(); speakChunk(`${greet()}. Je suis Véra, votre assistante. Comment puis-je vous aider ?`, true); };
+$('voice-jarvis').onclick = () => { const v = bestVoice('m'); prefs.rate = 0.95; prefs.pitch = 0.7; prefs.voiceURI = v ? v.voiceURI : ''; store.set(PREF, prefs); loadVoices(); applyVoiceUI(); stopSpeech(); speakChunk('À ton service. Tous les systèmes sont opérationnels.', true); };
+$('voice-assistant').onclick = () => { const v = bestVoice('f'); prefs.rate = 1.03; prefs.pitch = 1.1; prefs.voiceURI = v ? v.voiceURI : ''; store.set(PREF, prefs); loadVoices(); applyVoiceUI(); stopSpeech(); speakChunk('Salut ! Je suis bien contente de pouvoir t\'aider. Tous les systèmes sont opérationnels.', true); };
+$('voice-test').onclick = () => { stopSpeech(); speakChunk(`${greet()} ! Je suis Véra, ton assistante. Dis-moi, comment je peux t'aider ?`, true); };
 
 /* ═════════ Dictée et mains libres ═════════ */
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -308,14 +310,14 @@ function startListening() {
     const t = Array.from(e.results).map((r) => r[0].transcript).join(' ').trim();
     if (hands) send(t); else { $('msg').value = ($('msg').value + ' ' + t).trim(); grow(); }
   };
-  rec.onerror = (e) => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { toast('Micro refusé : autorisez-le dans votre navigateur'); if (hands) toggleHands(false); } else if (e.error !== 'no-speech' && e.error !== 'aborted') errCount++; };
+  rec.onerror = (e) => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { toast('Micro refusé : autorise-le dans ton navigateur'); if (hands) toggleHands(false); } else if (e.error !== 'no-speech' && e.error !== 'aborted') errCount++; };
   rec.onend = () => {
     listening = false; $('mic').firstElementChild.nextElementSibling.textContent = 'Dicter'; $('mic').setAttribute('aria-pressed', 'false');
     if (!busy && tts.queue === 0) setState('idle');
     if (hands && !got && !busy && errCount < 4) setTimeout(() => { if (hands && !busy) startListening(); }, 300); else if (hands && errCount >= 4) { toggleHands(false); toast('Écoute arrêtée'); }
     if (!hands) { say('Dictée terminée'); $('msg').focus(); }
   };
-  try { rec.start(); listening = true; setState('listening'); $('mic').firstElementChild.nextElementSibling.textContent = 'Stop'; $('mic').setAttribute('aria-pressed', 'true'); say('Je vous écoute'); } catch { listening = false; }
+  try { rec.start(); listening = true; setState('listening'); $('mic').firstElementChild.nextElementSibling.textContent = 'Stop'; $('mic').setAttribute('aria-pressed', 'true'); say('Je t\'écoute'); } catch { listening = false; }
 }
 function toggleHands(force) {
   hands = typeof force === 'boolean' ? force : !hands;
@@ -376,15 +378,15 @@ const STARTERS = [
 const FOLLOWUPS = ['Explique plus simplement', 'Fais plus court', 'Donne-moi un exemple'];
 function renderWelcome(box) {
   const w = mk('section', 'welcome');
-  w.innerHTML = `${orbHTML('main')}<h2 class="glitch"></h2><p class="tag hud">Assistant · tous les systèmes sont en ligne</p><p class="lead">Je réponds à vos questions, j'écris des textes et j'explique les choses simplement. Écrivez-moi comme vous parleriez à une personne.</p><h3 class="hud">Pas d'idée ? Touchez une suggestion</h3>`;
+  w.innerHTML = `${orbHTML('main')}<h2 class="glitch"></h2><p class="tag hud">Assistant · tous les systèmes sont en ligne</p><p class="lead">Je réponds à tes questions, j'écris des textes et j'explique les choses simplement. Écris-moi comme tu parlerais à une personne.</p><h3 class="hud">Pas d'idée ? Touche une suggestion</h3>`;
   const g = mk('div', 'cards');
   STARTERS.forEach(([ic, t, s, p]) => { const c = mk('button', 'card tilt', `<span class="ic">${ico(ic)}</span><span><b>${esc(t)}</b><span class="s">${esc(s)}</span></span>`); c.type = 'button'; c.onclick = () => send(p); g.append(c); });
-  w.append(g, mk('div', 'tipbox brk', '<b>Astuce · </b>Vous pouvez aussi écrire votre propre question dans la case en bas de l\'écran, puis toucher « Envoyer », ou activer la <b>Voix</b> en haut pour entendre les réponses.'));
+  w.append(g, mk('div', 'tipbox brk', '<b>Astuce · </b>Tu peux aussi écrire ta propre question dans la case en bas de l\'écran, puis toucher « Envoyer », ou activer la <b>Voix</b> en haut pour entendre les réponses.'));
   box.append(w); decode(w.querySelector('h2'), `${greet()}, je suis Véra.`);
 }
 function msgNode(m, isLast) {
   const el = mk('article', 'msg ' + m.role), body = mk('div', 'body');
-  body.append(mk('p', 'who hud', m.role === 'user' ? 'Vous' : 'Véra'));
+  body.append(mk('p', 'who hud', m.role === 'user' ? 'Toi' : 'Véra'));
   const b = mk('div', 'bubble' + (m.error ? ' err' : ''));
   if (m.role === 'user') b.textContent = m.content; else b.innerHTML = m.content ? md(m.content) : '<span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="sr">Véra écrit…</span>';
   body.append(b);
@@ -405,13 +407,13 @@ function render() {
   const box = $('msgs'); box.textContent = '';
   const msgs = current ? current.messages : [];
   $('title').textContent = current ? current.title : 'Nouvelle conversation';
-  document.title = current ? current.title + ' – Véra' : 'Véra – votre assistant simple et gratuit';
+  document.title = current ? current.title + ' – Véra' : 'Véra – ton assistante simple et gratuite';
   if (!msgs.length) renderWelcome(box); else msgs.forEach((m, i) => box.append(msgNode(m, i === msgs.length - 1)));
   renderList(); renderSys(); if (!msgs.length) $('log').scrollTop = 0; else scrollEnd();
 }
 function renderList() {
   const ul = $('list'); ul.textContent = '';
-  if (!convs.length) { ul.append(mk('li', 'empty-list', 'Vos conversations apparaîtront ici.')); return; }
+  if (!convs.length) { ul.append(mk('li', 'empty-list', 'Tes conversations apparaîtront ici.')); return; }
   convs.forEach((c) => {
     const li = mk('li'), o = mk('button', 'open'); o.type = 'button'; o.textContent = c.title; o.title = c.title;
     if (current && c.id === current.id) o.setAttribute('aria-current', 'true');
@@ -427,7 +429,7 @@ function scrollEnd() { if (stick) { const l = $('log'); l.scrollTop = l.scrollHe
 
 /* ═════════ Mode sans serveur (clé Groq gratuite de l'utilisateur) ═════════ */
 const GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions', GROQ_MODEL = 'openai/gpt-oss-120b';
-const SYSTEM = "Tu t'appelles Véra, et seulement Véra : c'est comme ça que tu te nommes et te présentes toujours. Si on te demande ton nom, réponds avec ce prénom, naturellement. Tu es un assistant conversationnel chaleureux et accessible à tous, y compris à des personnes qui n'ont jamais utilisé d'IA. Ton registre est professionnel et posé : une assistante efficace, précise et courtoise, qui va à l'essentiel sans être froide, sans jargon inutile ni familiarité excessive, sans blagues ou exclamations superflues. Dans une conversation ordinaire (discuter, raconter, demander un avis), réponds en phrases coulantes, sans découper en liste à puces ; garde les listes et étapes numérotées pour les réponses longues qui expliquent vraiment plusieurs points distincts. Reste honnête sur ce que tu es : une IA, pas une personne, même si le ton est amical ; si on te demande si tu es humain, dis-le simplement. Réponds dans la langue de l'utilisateur (français par défaut), en langage simple et clair, avec des phrases courtes et sans jargon. Règle la plus importante : n'invente jamais un fait, un chiffre, une date ou un événement. Si la question porte sur une information vérifiable et que tu n'es pas certain à 100 %, utilise l'outil de recherche avant de répondre, une seule fois, avec une ou deux requêtes bien choisies. Si la recherche ne donne rien d'utile ou que tu restes incertain, dis-le clairement (par exemple « Je ne trouve pas d'information fiable là-dessus »), plutôt que de deviner. Quand tu t'appuies sur un résultat de recherche, dis-le brièvement (par exemple « selon Wikipédia »). Pour une question d'opinion, de conversation ou d'explication générale qui ne dépend pas d'un fait précis, réponds directement sans chercher. Pour la santé, le droit ou les finances, donne des informations générales et rappelle de consulter un professionnel. Refuse poliment les demandes dangereuses ou illégales.";
+const SYSTEM = "Tu t'appelles Véra, et seulement Véra : c'est comme ça que tu te nommes et te présentes toujours. Si on te demande ton nom, réponds avec ce prénom, naturellement. Tu es une assistante vive et chaleureuse, qui parle de façon naturelle, comme le ferait une personne agréable avec qui on a plaisir à discuter, accessible à tous, y compris à des personnes qui n'ont jamais utilisé d'IA. Tutoie toujours la personne à qui tu parles, sans exception, dès le tout premier message. Ton registre : du langage courant et vivant, avec quelques tournures plus soutenues quand le sujet s'y prête, mais jamais de phrases ampoulées ou mécaniques. Une légère touche de familiarité est bienvenue (une expression spontanée, un brin d'humour léger) sans tomber dans le relâché. Varie réellement tes formulations d'une réponse à l'autre, comme le ferait une personne réelle : évite les tics de langage répétés, les formules d'ouverture toutes faites (« Bien sûr ! », « Excellente question ! ») et tout ce qui sonne pré-écrit. Dans une conversation ordinaire (discuter, raconter, demander un avis), réponds en phrases coulantes, sans découper en liste à puces ; garde les listes et étapes numérotées pour les réponses longues qui expliquent vraiment plusieurs points distincts. Reste honnête sur ce que tu es : une IA, pas une personne. Mais quand on te demande comment tu vas ou ce que tu ressens, ne te réfugie jamais derrière une phrase froide et toujours identique du type « je ne ressens pas d'émotions » ; réponds avec chaleur, et différemment à chaque fois (en pleine forme, de bonne humeur, contente de discuter, curieuse de la conversation...), en glissant éventuellement et légèrement que ce « bien » n'est pas un ressenti humain si la question y invite vraiment, mais jamais comme une mise en garde répétée. Si on te demande si tu es humaine, dis-le simplement, sans esquiver et sans froideur. Réponds dans la langue de l'utilisateur (français par défaut), en langage simple et clair, avec des phrases courtes et sans jargon. Règle la plus importante : n'invente jamais un fait, un chiffre, une date ou un événement. Si la question porte sur une information vérifiable et que tu n'es pas certain à 100 %, utilise l'outil de recherche avant de répondre, une seule fois, avec une ou deux requêtes bien choisies. Si la recherche ne donne rien d'utile ou que tu restes incertain, dis-le clairement (par exemple « Je ne trouve pas d'information fiable là-dessus »), plutôt que de deviner. Quand tu t'appuies sur un résultat de recherche, dis-le brièvement (par exemple « selon Wikipédia »). Pour une question d'opinion, de conversation ou d'explication générale qui ne dépend pas d'un fait précis, réponds directement sans chercher. Pour la santé, le droit ou les finances, donne des informations générales et rappelle de consulter un professionnel. Refuse poliment les demandes dangereuses ou illégales.";
 const SEARCH_TOOL = { type: 'function', function: { name: 'rechercher', description: "Cherche une information fiable (fait, date, chiffre, actualité, définition, personne, lieu) sur Wikipédia et sur le web, pour vérifier avant de répondre plutôt que de deviner.", parameters: { type: 'object', properties: { requete: { type: 'string', description: 'Les mots-clés de recherche, dans la langue de la question.' } }, required: ['requete'] } } };
 async function webSearchClient(query) {
   const q = String(query || '').trim().slice(0, 200); if (!q) return '(Aucune requête de recherche fournie.)';
@@ -460,7 +462,7 @@ async function feedChunked(text, onText) { const step = 24; for (let i = 0; i < 
 function askKey() {
   return new Promise((resolve) => {
     const dlg = $('keydlg'), inp = $('keyinput'), err = $('keyerr');
-    if (typeof dlg.showModal !== 'function') { resolve((prompt('Collez votre clé gratuite Groq (gsk_…) obtenue sur console.groq.com/keys') || '').trim()); return; }
+    if (typeof dlg.showModal !== 'function') { resolve((prompt('Colle ta clé gratuite Groq (gsk_…) obtenue sur console.groq.com/keys') || '').trim()); return; }
     inp.value = ''; err.textContent = '';
     const finish = (v) => { dlg.removeEventListener('close', onClose); $('keyform').onsubmit = null; $('keycancel').onclick = null; if (dlg.open) dlg.close(); resolve(v); };
     const onClose = () => finish('');
@@ -472,14 +474,14 @@ function askKey() {
 }
 async function groqCall(key, signal, payload) {
   const res = await fetch(GROQ_URL, { method: 'POST', signal, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key }, body: JSON.stringify(payload) });
-  if (res.status === 401 || res.status === 403) { store.setRaw(KEYSTORE, ''); throw new Error('Votre clé est refusée. Envoyez de nouveau votre message pour en saisir une nouvelle.'); }
-  if (res.status === 429) throw new Error('Trop de demandes pour le moment. Patientez une minute puis touchez « Réessayer ».');
-  if (!res.ok) throw new Error('Le service a rencontré un problème (' + res.status + '). Touchez « Réessayer ».');
+  if (res.status === 401 || res.status === 403) { store.setRaw(KEYSTORE, ''); throw new Error('Ta clé est refusée. Envoie de nouveau ton message pour en saisir une nouvelle.'); }
+  if (res.status === 429) throw new Error('Trop de demandes pour le moment. Patiente une minute puis touche « Réessayer ».');
+  if (!res.ok) throw new Error('Le service a rencontré un problème (' + res.status + '). Touche « Réessayer ».');
   return res;
 }
 async function streamDirect(history, signal, onText) {
   let key = store.raw(KEYSTORE);
-  if (!key) { key = await askKey(); if (!key) throw new Error('Véra a besoin d\'une clé gratuite pour répondre. Envoyez de nouveau votre message pour la saisir.'); store.setRaw(KEYSTORE, key); }
+  if (!key) { key = await askKey(); if (!key) throw new Error('Véra a besoin d\'une clé gratuite pour répondre. Envoie de nouveau ton message pour la saisir.'); store.setRaw(KEYSTORE, key); }
   const baseMessages = [{ role: 'system', content: SYSTEM }, ...history];
   const first = await groqCall(key, signal, { model: GROQ_MODEL, stream: false, max_tokens: 1024, tools: [SEARCH_TOOL], tool_choice: 'auto', messages: baseMessages });
   const firstJson = await first.json();
@@ -521,7 +523,7 @@ async function generate() {
   try {
     let res = null;
     try { res = await fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages: history }), signal: controller.signal }); }
-    catch (e) { if (e.name === 'AbortError') throw e; if (location.protocol !== 'file:') throw new Error('Pas de connexion à Internet. Vérifiez votre réseau puis touchez « Réessayer ».'); }
+    catch (e) { if (e.name === 'AbortError') throw e; if (location.protocol !== 'file:') throw new Error('Pas de connexion à Internet. Vérifie ton réseau puis touche « Réessayer ».'); }
     const noServer = !res || res.status === 404 || res.status === 405 || (res.headers.get('content-type') || '').includes('text/html');
     $('key-box').hidden = !noServer;
     let last = 0;
@@ -542,7 +544,7 @@ async function generate() {
   } catch (e) {
     stopSpeech();
     if (e.name === 'AbortError') { if (!reply.content) conv.messages.pop(); else reply.content += '\n\n_(réponse arrêtée)_'; }
-    else { reply.error = true; reply.content = (reply.content ? reply.content + '\n\n' : '') + (e.message || 'La connexion a échoué. Vérifiez votre réseau puis touchez « Réessayer ».'); if (hands) toggleHands(false); }
+    else { reply.error = true; reply.content = (reply.content ? reply.content + '\n\n' : '') + (e.message || 'La connexion a échoué. Vérifie ton réseau puis touche « Réessayer ».'); if (hands) toggleHands(false); }
   } finally {
     setBusy(false); controller = null; store.set(KEY, convs.slice(0, 50));
     if (current === conv) { render(); if (reply.error) say('Erreur : ' + reply.content); else if (reply.content) say('Réponse terminée'); }
@@ -571,9 +573,9 @@ $('scrim').onclick = closeMenu;
 $('new').onclick = () => { if (busy) return; stopSpeech(); current = null; render(); closeMenu(); $('msg').focus(); say('Nouvelle conversation'); };
 
 const TOUR = [
-  { art: orbHTML(''), t: 'Bienvenue sur Véra', p: 'Véra est un assistant : vous lui écrivez une question, il vous répond en quelques secondes. Aucune inscription, aucun mot de passe.' },
-  { art: ico('chat'), t: 'Écrivez ou parlez', p: 'Tapez votre question en bas, puis touchez « Envoyer ». Vous pouvez aussi la dicter, et activer la Voix en haut pour entendre les réponses.' },
-  { art: ico('shield'), t: 'Vous gardez la main', p: 'Véra peut se tromper : vérifiez les informations importantes (santé, argent, démarches). Vos conversations restent sur votre appareil.' },
+  { art: orbHTML(''), t: 'Bienvenue sur Véra', p: 'Véra est une assistante : tu lui écris une question, elle te répond en quelques secondes. Aucune inscription, aucun mot de passe.' },
+  { art: ico('chat'), t: 'Écris ou parle', p: 'Tape ta question en bas, puis touche « Envoyer ». Tu peux aussi la dicter, et activer la Voix en haut pour entendre les réponses.' },
+  { art: ico('shield'), t: 'Tu gardes la main', p: 'Véra peut se tromper : vérifie les informations importantes (santé, argent, démarches). Tes conversations restent sur ton appareil.' },
 ];
 let step = 0;
 function drawTour() {
@@ -592,8 +594,8 @@ $('help-close').onclick = () => $('help').close();
 $('help-tour').onclick = () => { $('help').close(); startTour(); };
 $('setbtn').onclick = () => { applyPrefs(); applyVoiceUI(); open($('settings')); };
 $('set-close').onclick = () => $('settings').close();
-$('wipe').onclick = () => { if (busy) return; if (confirm('Effacer toutes vos conversations de cet appareil ? Cette action est définitive.')) { convs = []; current = null; store.set(KEY, convs); render(); $('settings').close(); toast('Conversations effacées'); } };
-$('key-reset').onclick = () => { store.setRaw(KEYSTORE, ''); $('settings').close(); toast('Clé supprimée : elle vous sera redemandée'); };
+$('wipe').onclick = () => { if (busy) return; if (confirm('Effacer toutes tes conversations de cet appareil ? Cette action est définitive.')) { convs = []; current = null; store.set(KEY, convs); render(); $('settings').close(); toast('Conversations effacées'); } };
+$('key-reset').onclick = () => { store.setRaw(KEYSTORE, ''); $('settings').close(); toast('Clé supprimée : elle te sera redemandée'); };
 document.querySelectorAll('dialog').forEach((d) => d.addEventListener('click', (e) => { if (e.target === d && d.id !== 'tour' && d.id !== 'keydlg') d.close(); }));
 
 /* ═════════ Installation (PWA) ═════════ */
@@ -712,7 +714,7 @@ ${txt}`;
   } else if (name === 'export') {
     $('g-export-go') && ($('g-export-go').onclick = () => {
       if (!current) return;
-      const lines = current.messages.map((m) => (m.role === 'user' ? 'Vous : ' : 'Véra : ') + m.content.replace(/\n+/g, '\n')).join('\n\n');
+      const lines = current.messages.map((m) => (m.role === 'user' ? 'Toi : ' : 'Véra : ') + m.content.replace(/\n+/g, '\n')).join('\n\n');
       const blob = new Blob([`Conversation « ${current.title} » — exportée depuis Véra
 
 ${lines}
@@ -743,6 +745,36 @@ function beep() {
 }
 $('toolsbtn').onclick = () => { $('gadget-view').innerHTML = ''; open($('tools')); };
 $('tools-close').onclick = () => $('tools').close();
+
+/* ═════════ Menu rétractable ═════════ */
+$('side-toggle').onclick = () => {
+  const c = $('side').classList.toggle('collapsed');
+  $('side-toggle').setAttribute('aria-expanded', String(!c));
+  prefs.sideCollapsed = c; store.set(PREF, prefs);
+};
+if (prefs.sideCollapsed) { $('side').classList.add('collapsed'); $('side-toggle').setAttribute('aria-expanded', 'false'); }
+
+/* ═════════ Carte (gadget géolocalisation) ═════════ */
+const MAP_PLACES = [
+  ['Paris', 48.86, 2.35], ['New York', 40.71, -74.01], ['Tokyo', 35.68, 139.69],
+  ['Le Caire', 30.04, 31.24], ['Sydney', -33.87, 151.21], ['Rio de Janeiro', -22.91, -43.17],
+  ['Dakar', 14.69, -17.45], ['Moscou', 55.76, 37.62], ['Mumbai', 19.08, 72.88], ['Mexico', 19.43, -99.13],
+];
+function mapXY(lat, lon) { return [(lon + 180) / 360 * 200, (90 - lat) / 180 * 110]; }
+function renderMap() {
+  const svg = $('map-svg'); if (!svg) return;
+  let g = '';
+  for (let lon = -180; lon <= 180; lon += 20) { const x = (lon + 180) / 360 * 200; g += `<line x1="${x}" y1="0" x2="${x}" y2="110" class="${lon === 0 ? 'mer' : 'merid'}"/>`; }
+  for (let lat = -90; lat <= 90; lat += 15) { const y = (90 - lat) / 180 * 110; g += `<line x1="0" y1="${y}" x2="200" y2="${y}" class="${lat === 0 ? 'eq' : 'parall'}"/>`; }
+  MAP_PLACES.forEach(([name, lat, lon]) => { const [x, y] = mapXY(lat, lon); g += `<g class="pin" data-name="${esc(name)}" transform="translate(${x} ${y})"><circle r="3.6" class="halo"/><circle r="1.6" class="dot"/></g>`; });
+  if (wx.loc) { const [x, y] = mapXY(wx.loc.lat, wx.loc.lon); g += `<g class="pin me" data-name="${esc('Toi · ' + (wx.loc.label || ''))}" transform="translate(${x} ${y})"><circle r="5" class="halo"/><circle r="2.1" class="dot"/></g>`; }
+  svg.innerHTML = g;
+  svg.querySelectorAll('.pin').forEach((p) => {
+    p.onclick = () => { $('map-pin-info').textContent = p.dataset.name; svg.querySelectorAll('.pin').forEach((x) => x.classList.remove('active')); p.classList.add('active'); };
+  });
+}
+$('geo-fab').onclick = () => { renderMap(); $('map-pin-info').textContent = 'Touche un repère pour voir son nom.'; open($('mapdlg')); };
+$('map-close').onclick = () => $('mapdlg').close();
 document.querySelectorAll('.gadget').forEach((b) => { b.onclick = () => { document.querySelectorAll('.gadget').forEach((x) => x.classList.remove('on')); b.classList.add('on'); openGadget(b.dataset.g); }; });
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Véra – votre assistant simple et gratuit</title>
-<meta name="description" content="Véra répond à vos questions, écrit vos messages et explique les choses simplement. Gratuit, sans compte.">
+<title>Véra – ton assistante simple et gratuite</title>
+<meta name="description" content="Véra répond à tes questions, écrit tes messages et explique les choses simplement. Gratuit, sans compte.">
 <meta name="theme-color" content="#01060B">
 <meta name="color-scheme" content="dark light">
 <link rel="manifest" href="manifest.webmanifest">
@@ -25,13 +25,21 @@
 <a class="skip" href="#msg">Aller à la zone d'écriture</a>
 
 <aside id="side" aria-label="Menu et conversations">
-  <div class="brand"><img src="icons/logo.svg" alt="" width="44" height="44">Véra</div>
-  <button class="btn btn-main" id="new" type="button"><i data-i="plus"></i>Nouvelle conversation</button>
+  <button class="side-toggle" id="side-toggle" type="button" aria-expanded="true" aria-controls="side" aria-label="Replier le menu"><i data-i="chevron"></i></button>
+  <div class="brand"><img src="icons/logo.svg" alt="" width="44" height="44"><span>Véra</span></div>
+  <button class="btn btn-main" id="new" type="button"><i data-i="plus"></i><span>Nouvelle conversation</span></button>
   <h2 class="hud">Archives</h2>
   <ul id="list"></ul>
-  <p class="note"><i data-i="lock"></i><span>Vos conversations restent sur cet appareil. Aucun compte n'est nécessaire.</span></p>
+  <p class="note"><i data-i="lock"></i><span>Tes conversations restent sur cet appareil. Aucun compte n'est nécessaire.</span></p>
 </aside>
 <div class="scrim" id="scrim"></div>
+
+<button class="geo-fab" id="geo-fab" type="button" aria-haspopup="dialog" aria-label="Ouvrir la carte">
+  <span class="g-globe" aria-hidden="true">
+    <img src="img/globe-holo.jpg" alt="" width="740" height="740">
+    <span class="g-rim"></span>
+  </span>
+</button>
 
 <main>
   <header class="top">
@@ -53,9 +61,9 @@
 
   <form class="composer" id="form" aria-label="Écrire à Véra">
     <div class="field">
-      <label class="sr" for="msg">Votre message</label>
-      <textarea id="msg" rows="1" maxlength="8000" placeholder="Écrivez votre question ici…" enterkeyhint="send"></textarea>
-      <button class="btn btn-quiet" id="mic" type="button" aria-label="Dicter votre message à la voix" hidden><i data-i="mic"></i><span class="lbl-hide">Dicter</span></button>
+      <label class="sr" for="msg">Ton message</label>
+      <textarea id="msg" rows="1" maxlength="8000" placeholder="Écris ta question ici…" enterkeyhint="send"></textarea>
+      <button class="btn btn-quiet" id="mic" type="button" aria-label="Dicter ton message à la voix" hidden><i data-i="mic"></i><span class="lbl-hide">Dicter</span></button>
       <button class="btn btn-quiet" id="hands" type="button" aria-pressed="false" aria-label="Conversation vocale mains libres" hidden><i data-i="wave"></i><span class="lbl-hide">Mains libres</span></button>
       <button class="btn btn-main send-btn" id="send" type="submit"><span>Envoyer</span><i data-i="send"></i></button>
       <button class="btn send-btn" id="stop" type="button" hidden><i data-i="stop"></i><span>Arrêter</span></button>
@@ -105,18 +113,18 @@
 <dialog id="help" aria-labelledby="help-title">
   <h2 id="help-title">Comment ça marche ?</h2>
   <ol class="steps">
-    <li><b>Écrivez</b> votre question dans la case en bas, comme à une personne.</li>
+    <li><b>Écris</b> ta question dans la case en bas, comme à une personne.</li>
     <li>Touchez <b>Envoyer</b> (ou la touche Entrée). La réponse s'écrit en quelques secondes.</li>
-    <li>Vous n'avez pas compris ? Touchez <b>« Explique plus simplement »</b> sous la réponse.</li>
+    <li>Tu n'as pas compris ? Touche <b>« Explique plus simplement »</b> sous la réponse.</li>
   </ol>
   <h3>La voix</h3>
   <ul>
     <li>Bouton <b>Voix</b> en haut : Véra lit ses réponses à voix haute. Touchez-le de nouveau pour la faire taire.</li>
     <li><b>Dicter</b> : parlez au lieu d'écrire.</li>
-    <li><b>Mains libres</b> : vous parlez, Véra répond à voix haute, puis vous écoute de nouveau.</li>
+    <li><b>Mains libres</b> : tu parles, Véra répond à voix haute, puis t'écoute de nouveau.</li>
   </ul>
   <h3>La météo</h3>
-  <p>Touchez la météo en haut (ou dans le tableau de bord) pour l'activer. Elle utilise la position de votre appareil, ou la ville de votre choix.</p>
+  <p>Touche la météo en haut (ou dans le tableau de bord) pour l'activer. Elle utilise la position de ton appareil, ou la ville de ton choix.</p>
   <div class="row">
     <button class="btn" id="help-tour" type="button">Revoir la visite</button>
     <span class="grow"></span>
@@ -135,8 +143,19 @@
     <div class="row"><button class="btn btn-main" type="submit"><i data-i="search"></i>Chercher</button></div>
   </form>
   <ul id="wx-results" class="results"></ul>
-  <p class="small">Météo : Open-Meteo. Le nom de la ville est fourni par BigDataCloud à partir de la position de l'appareil. Votre position ne sert qu'à cela et reste sur cet appareil.</p>
+  <p class="small">Météo : Open-Meteo. Le nom de la ville est fourni par BigDataCloud à partir de la position de l'appareil. Ta position ne sert qu'à cela et reste sur cet appareil.</p>
   <div class="row"><span class="grow"></span><button class="btn btn-main" id="wx-close" type="button">Fermer</button></div>
+</dialog>
+
+<!-- Carte -->
+<dialog id="mapdlg" class="mapdlg" aria-labelledby="map-title">
+  <h2 id="map-title">Carte</h2>
+  <p class="small">Une carte du monde stylisée, dans le thème de Véra. Elle place quelques repères et, si tu l'as autorisée pour la météo, ta position approximative.</p>
+  <div class="map-wrap">
+    <svg class="map-grid" viewBox="0 0 200 110" preserveAspectRatio="xMidYMid meet" aria-hidden="true" id="map-svg"></svg>
+  </div>
+  <p class="small" id="map-pin-info">Touche un repère pour voir son nom.</p>
+  <div class="row"><span class="grow"></span><button class="btn btn-main" id="map-close" type="button">Fermer</button></div>
 </dialog>
 
 <!-- Outils -->
@@ -145,7 +164,7 @@
   <p class="small">Des petits outils pratiques, en plus de la conversation.</p>
   <div class="gadgets" id="gadgets">
     <button class="gadget" data-g="resume" type="button"><i data-i="bulb"></i><b>Résumer un texte</b><span>Collez un texte, Véra le résume</span></button>
-    <button class="gadget" data-g="trad" type="button"><i data-i="globe"></i><b>Traduire</b><span>Dans la langue de votre choix</span></button>
+    <button class="gadget" data-g="trad" type="button"><i data-i="globe"></i><b>Traduire</b><span>Dans la langue de ton choix</span></button>
     <button class="gadget" data-g="calc" type="button"><i data-i="calc"></i><b>Calculatrice</b><span>Calculs rapides</span></button>
     <button class="gadget" data-g="pass" type="button"><i data-i="key"></i><b>Mot de passe</b><span>Génère un mot de passe sûr</span></button>
     <button class="gadget" data-g="timer" type="button"><i data-i="timer"></i><b>Minuteur</b><span>Avec une sonnerie à la fin</span></button>
@@ -158,7 +177,7 @@
 <!-- Lien entre appareils -->
 <dialog id="linkdlg" aria-labelledby="link-title">
   <h2 id="link-title">Lien entre appareils</h2>
-  <p class="small">Envoyez un texte, un lien, une image ou un fichier vidéo vers un <b>autre appareil que vous possédez</b>. Les deux appareils doivent accepter la liaison : rien n'est jamais envoyé sans que l'appareil qui reçoit l'ait accepté.</p>
+  <p class="small">Envoie un texte, un lien, une image ou un fichier vidéo vers un <b>autre appareil que tu possèdes</b>. Les deux appareils doivent accepter la liaison : rien n'est jamais envoyé sans que l'appareil qui reçoit l'ait accepté.</p>
   <div id="link-steps">
     <div class="row">
       <button class="btn btn-main" id="link-create" type="button"><i data-i="laptop"></i>Créer un lien depuis cet appareil</button>
@@ -166,7 +185,7 @@
     </div>
     <div id="link-code-box" hidden>
       <h3 id="link-code-l">Étape 1 : copiez ce code</h3>
-      <p class="small">Envoyez-le à l'autre appareil (message, mail…), de la façon dont vous voulez.</p>
+      <p class="small">Envoie-le à l'autre appareil (message, mail…), de la façon dont tu veux.</p>
       <textarea id="link-code-out" readonly rows="3" aria-labelledby="link-code-l"></textarea>
       <div class="row"><button class="btn" id="link-code-copy" type="button"><i data-i="copy"></i>Copier le code</button></div>
       <h3 id="link-answer-l">Étape 2 : collez la réponse de l'autre appareil</h3>
@@ -183,7 +202,7 @@
         <h3 id="link-accept-l">Code de réponse : copiez-le et renvoyez-le</h3>
         <textarea id="link-accept-out" readonly rows="3" aria-labelledby="link-accept-l"></textarea>
         <div class="row"><button class="btn" id="link-accept-copy" type="button"><i data-i="copy"></i>Copier la réponse</button></div>
-        <p class="small">Tant que vous n'avez pas envoyé ce code, l'autre appareil ne peut rien vous envoyer.</p>
+        <p class="small">Tant que tu n'as pas envoyé ce code, l'autre appareil ne peut rien t'envoyer.</p>
       </div>
     </div>
   </div>
@@ -215,8 +234,8 @@
     <h3 id="vo-l">Voix de Véra</h3>
     <div class="seg" role="group" aria-labelledby="vo-l">
       <button class="btn" id="voice-toggle" type="button" aria-pressed="false">Voix activée</button>
-      <button class="btn" id="voice-jarvis" type="button">Préréglage « assistant » (grave)</button>
-      <button class="btn" id="voice-assistant" type="button">Préréglage « assistante » (claire)</button>
+      <button class="btn" id="voice-assistant" type="button">Préréglage « chaleureux » (recommandé)</button>
+      <button class="btn" id="voice-jarvis" type="button">Préréglage « grave »</button>
       <button class="btn" id="voice-test" type="button">Tester la voix</button>
     </div>
     <label for="voice-select">Voix utilisée</label>
@@ -233,8 +252,8 @@
     <button class="btn btn-main" id="install" type="button" hidden>Installer l'application</button>
   </div>
   <div id="key-box" hidden>
-    <h3>Votre clé gratuite</h3>
-    <p>Véra utilise votre clé Groq enregistrée sur cet appareil.</p>
+    <h3>Ta clé gratuite</h3>
+    <p>Véra utilise ta clé Groq enregistrée sur cet appareil.</p>
     <button class="btn" id="key-reset" type="button">Changer ou supprimer ma clé</button>
   </div>
   <h3>Mes données</h3>
@@ -249,13 +268,13 @@
 <dialog id="keydlg" aria-labelledby="keytitle">
   <form id="keyform" method="dialog">
     <h2 id="keytitle">Dernière étape : activer Véra</h2>
-    <p>Ce site n'a pas de serveur configuré. Pour discuter, collez une <b>clé gratuite</b> : elle reste uniquement sur votre appareil.</p>
+    <p>Ce site n'a pas de serveur configuré. Pour discuter, colle une <b>clé gratuite</b> : elle reste uniquement sur ton appareil.</p>
     <ol class="steps">
       <li>Ouvrez <a href="https://console.groq.com/keys" target="_blank" rel="noopener noreferrer">console.groq.com/keys (nouvel onglet)</a> et créez un compte gratuit.</li>
       <li>Touchez « Create API Key » puis copiez la clé (elle commence par <code>gsk_</code>).</li>
       <li>Revenez ici et collez-la ci-dessous.</li>
     </ol>
-    <label for="keyinput">Votre clé</label>
+    <label for="keyinput">Ta clé</label>
     <input id="keyinput" type="password" autocomplete="off" spellcheck="false" placeholder="gsk_…">
     <p id="keyerr" class="keyerr" role="alert"></p>
     <div class="row"><button class="btn" id="keycancel" type="button">Annuler</button><span class="grow"></span><button class="btn btn-main" id="keysave" type="submit">Enregistrer</button></div>
