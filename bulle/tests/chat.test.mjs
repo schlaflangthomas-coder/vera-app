@@ -29,7 +29,7 @@ assert.equal(calls.length, 1);
 assert.equal(calls[0].body.stream, false);
 assert.equal(calls[0].body.tool_choice, 'auto');
 assert.equal(calls[0].body.messages[0].role, 'system');
-assert.equal(calls[0].body.model, 'llama-3.3-70b-versatile');
+assert.equal(calls[0].body.model, 'openai/gpt-oss-120b');
 
 // ─── Avec recherche : le modèle demande l'outil, puis répond en flux ───
 calls = [];
