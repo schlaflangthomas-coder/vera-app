@@ -1,6 +1,6 @@
 [build]
   publish = "public"
- functions = "netlify/functions"
+  functions = "netlify/functions"
 
 [[headers]]
   for = "/*"
@@ -9,7 +9,7 @@
     Referrer-Policy = "no-referrer"
     X-Frame-Options = "DENY"
     Permissions-Policy = "microphone=(self), camera=(), geolocation=(self)"
-    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://api.groq.com https://api.open-meteo.com https://geocoding-api.open-meteo.com https://api.bigdatacloud.net https://*.wikipedia.org https://api.duckduckgo.com; manifest-src 'self'; worker-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://api.groq.com https://api.open-meteo.com https://geocoding-api.open-meteo.com https://api.bigdatacloud.net https://*.wikipedia.org https://api.duckduckgo.com; manifest-src 'self'; worker-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
 
 [[headers]]
   for = "/sw.js"
